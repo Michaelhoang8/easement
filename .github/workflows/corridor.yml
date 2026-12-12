@@ -1,0 +1,45 @@
+name: corridor
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit tests
+        run: python -m pytest -q tests
+      - name: Fetch the open data (CanVec pinned by SHA-256; rasters read as windows from NRCan's cloud-optimized files)
+        run: python -m easement fetch
+      - name: Cost surfaces, three routes, corridors and 60 sensitivity runs
+        run: python -m easement run
+      - name: Check the real run (edges, no-go ground, slopes, completeness)
+        run: python -m pytest -q tests
+      - name: Web layers
+        run: python -m easement site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

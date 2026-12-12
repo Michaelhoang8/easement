@@ -1,0 +1,7 @@
+data/
+build/
+site/data/
+__pycache__/
+.pytest_cache/
+*.aux.xml
+.venv/
