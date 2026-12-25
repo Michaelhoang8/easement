@@ -31,6 +31,11 @@ jobs:
         run: python -m pytest -q tests
       - name: Web layers
         run: python -m easement site
+      - name: The sheet for drawing your own line
+        run: python -m easement draw
+      - name: As text
+        if: github.event_name == 'workflow_dispatch'
+        run: tar cz -C build ground.bin ground.json | base64 -w 4000 | sed 's/^/DATA /'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
