@@ -1,10 +1,14 @@
 # easement
 
-**Where should a new power line go?** This is a GIS corridor study for a hypothetical 115 km transmission line between two real substations in northeastern British Columbia: one west of Tumbler Ridge, the other at the W.A.C. Bennett Dam. It builds a cost surface from Canadian open data (terrain, land cover, rivers, parks, First Nations reserves, homes and existing corridors). It then finds the least-cost route from three points of view: engineering, environment and community. Finally it re-runs the route 60 times under random blends of those priorities, to show how sure the answer is.
+![Drawing a power line across a printed map of mountains and forest, then seeing the computer's line beside it](docs/media/draw.webp)
 
-**Live alignment sheet: https://michaelhoang8.github.io/easement/** · **QGIS project: [`outputs/easement.qgz`](outputs/easement.qgz)**
+**Where should a new power line go?** This works out three answers for a made-up 115 km line in northeastern British Columbia, using real maps of the mountains, rivers, forests, parks, reserves and homes in the way. One answer is the easiest to build, one does the least harm to nature, and one stays furthest from people.
 
-![Switching scenarios, following the route by kilometre post, and the 60 blended runs](docs/media/walkthrough.gif)
+### [Draw your own line](https://michaelhoang8.github.io/easement/draw.html) · [See the full study](https://michaelhoang8.github.io/easement/) · [Open it in QGIS](outputs/easement.qgz)
+
+It scores every 30 metres of ground, finds the cheapest way across for each point of view, then does it 60 more times with the priorities mixed at random to see how sure the answer is.
+
+![Switching between the three routes, following one along its length, and the 60 mixed runs](docs/media/walkthrough.gif)
 
 ## What it found
 
@@ -28,6 +32,20 @@ The engineering and environment routes share about 117 km. Both swing west into 
 ![Elevation profile and crossings along the selected route, by kilometre post](docs/media/profile.png)
 
 ![60 blends of priorities, coloured by the route each produced](docs/media/sensitivity.png)
+
+## Draw your own line
+
+On [this page](https://michaelhoang8.github.io/easement/draw.html) you draw the line yourself, with a finger, a mouse or the arrow keys, and it's marked against the computer's best one on the same ground. Pick what matters most and the computer's line moves.
+
+Nobody agrees on the best line. Here's how each one looks to the people who wanted something else:
+
+| The line that's best for | Harder on the ground, say builders | …say people protecting nature | …say people living nearby |
+|---|---:|---:|---:|
+| Building | | 19% | 7% |
+| Nature | 8% | | **40%** |
+| People nearby | 5% | 21% | |
+
+The page uses 480 m squares so it can find the best line in your browser in under a tenth of a second. The full study's 30 m lines come out 4 to 19 km longer.
 
 ## How it works
 
@@ -86,6 +104,7 @@ To rebuild the QGIS project (needs QGIS 3.28+ with Python bindings): `QT_QPA_PLA
   - any route enters no-go ground outside the substation pads;
   - any route exceeds the 35° slope limit;
   - the results are incomplete.
+- **Draw the line** (7 tests, and a browser that draws at computer and phone size): every bit of a drawn line is counted once, the computer goes round closed ground, and 180 random lines never beat it on the real map. CI makes the sheet again from the original data and compares it with the saved one.
 
 ## Honest scope
 
@@ -100,4 +119,4 @@ To rebuild the QGIS project (needs QGIS 3.28+ with Python bindings): `QT_QPA_PLA
 
 - **Data:** Natural Resources Canada (MRDEM-30, 2020 Land Cover of Canada, CanVec, Aboriginal Lands of Canada Legislative Boundaries) and Environment and Climate Change Canada (CPCAD), all under the Open Government Licence – Canada.
 - **Software:** GeoPandas, Rasterio, scikit-image, SciPy and QGIS.
-- **Fonts:** Barlow and B612 Mono, under the SIL Open Font License.
+- **Fonts:** Barlow, B612 Mono, Syne and Space Grotesk, under the SIL Open Font License.

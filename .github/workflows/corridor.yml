@@ -31,11 +31,19 @@ jobs:
         run: python -m pytest -q tests
       - name: Web layers
         run: python -m easement site
-      - name: The sheet for drawing your own line
-        run: python -m easement draw
-      - name: As text
-        if: github.event_name == 'workflow_dispatch'
-        run: tar cz -C build ground.bin ground.json | base64 -w 4000 | sed 's/^/DATA /'
+      - name: "Draw the line: same ground as the saved sheet, tested, and drawn on in a browser"
+        run: |
+          python -m easement draw
+          python - <<'EOF'
+          import numpy as np
+          a, b = (np.fromfile(p, dtype='uint8').astype(int) for p in ('build/ground.bin', 'draw/ground.bin'))
+          same = (abs(a - b) <= 1).mean() if a.size == b.size else 0
+          print(f'{same:.2%} of the sheet is the same')
+          assert same > .99
+          EOF
+          node --test draw/draw.test.mjs
+          pip install playwright && playwright install --with-deps chromium
+          python draw/browser_check.py site/draw.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

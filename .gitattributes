@@ -1,0 +1,5 @@
+*.woff2 binary
+*.webp binary
+*.bin binary
+*OFL.txt -text -whitespace
+site/draw.html linguist-generated
